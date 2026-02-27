@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>✦ The Favorite Line of Mine ✦</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Raleway:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --black:#04040a;
+  --panel:#0d0d18;
+  --cyan:#00f5ff;
+  --cyan2:#7ffcff;
+  --pink:#ff2d78;
+  --pink2:#ff6fa8;
+  --lime:#b8ff3c;
+  --purple:#9d00ff;
+  --silver2:#e4edf6;
+  --muted:#4a5568;
+  --muted2:#6a7888;
+  --border:rgba(0,245,255,.14);
+  --border2:rgba(0,245,255,.32);
+  --border-pink:rgba(255,45,120,.28);
+  --r:8px;--r2:14px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html{font-size:16px;-webkit-text-size-adjust:100%;}
+body{font-family:'Raleway',sans-serif;background:var(--black);color:var(--silver2);min-height:100dvh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 55% at 15% 0%,rgba(0,245,255,.07) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 45% at 85% 100%,rgba(255,45,120,.07) 0%,transparent 55%),
+             radial-gradient(ellipse 50% 40% at 50% 50%,rgba(157,0,255,.035) 0%,transparent 65%);}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,245,255,.013) 3px,rgba(0,245,255,.013) 4px);}
+body>*{position:relative;z-index:1;}
+
+.stars-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.star{position:absolute;border-radius:50%;animation:twinkle var(--dur,3s) var(--delay,0s) infinite ease-in-out;}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(1)}50%{opacity:.85;transform:scale(1.5)}}
+
+#fb-banner{position:fixed;top:0;left:0;right:0;z-index:9999;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 16px;font-family:'Orbitron',monospace;font-size:.58rem;letter-spacing:3px;text-transform:uppercase;transition:opacity .5s,transform .5s;}
+#fb-banner.connecting{background:rgba(4,4,10,.96);color:var(--muted2);border-bottom:1px solid var(--border);}
+#fb-banner.connected{background:rgba(0,18,14,.96);color:var(--cyan);border-bottom:1px solid rgba(0,245,255,.28);}
+#fb-banner.error{background:rgba(18,0,8,.96);color:var(--pink2);border-bottom:1px solid var(--border-pink);}
+#fb-banner.hidden{opacity:0;transform:translateY(-100%);pointer-events:none;}
+.fb-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+.fb-dot.pulse{animation:dotpulse 1.2s infinite;}
+@keyframes dotpulse{0%,100%{opacity:1;box-shadow:0 0 6px currentColor}50%{opacity:.15;box-shadow:none}}
+
+.screen{display:none;min-height:100dvh;padding:20px 14px calc(44px + var(--safe-bottom));}
+.screen.active{display:flex;flex-direction:column;align-items:center;}
+.pt-banner{padding-top:56px;}
+
+.logo-eyebrow{font-family:'Orbitron',monospace;font-size:.54rem;letter-spacing:5px;text-transform:uppercase;color:var(--muted2);margin-bottom:12px;}
+.logo{font-family:'Orbitron',monospace;font-size:clamp(1.45rem,7vw,2.6rem);font-weight:900;line-height:1.15;
+  background:linear-gradient(130deg,var(--cyan) 0%,var(--cyan2) 35%,var(--pink) 75%,var(--pink2) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 20px rgba(0,245,255,.35));letter-spacing:-1px;}
+.logo-sub{font-size:.68rem;color:var(--muted2);margin-top:10px;font-family:'Orbitron',monospace;letter-spacing:3px;text-transform:uppercase;}
+
+.card{background:linear-gradient(155deg,rgba(255,255,255,.048) 0%,rgba(255,255,255,.008) 100%);border:1px solid var(--border2);border-radius:var(--r2);padding:20px 18px;width:100%;max-width:460px;position:relative;overflow:hidden;box-shadow:0 0 44px rgba(0,245,255,.05),inset 0 1px 0 rgba(255,255,255,.07);}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent 0%,var(--cyan) 50%,transparent 100%);opacity:.55;}
+.card-title{font-family:'Orbitron',monospace;font-size:.68rem;letter-spacing:3px;text-transform:uppercase;color:var(--cyan);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+
+.field{margin-bottom:14px;}
+.field label{display:block;margin-bottom:6px;font-family:'Orbitron',monospace;font-size:.53rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted2);}
+.field input,.field select{width:100%;padding:12px 14px;background:rgba(0,0,0,.55);border:1px solid var(--border);border-radius:var(--r);color:var(--silver2);font-family:'Raleway',sans-serif;font-size:.95rem;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;}
+.field input:focus,.field select:focus{border-color:var(--cyan);box-shadow:0 0 18px rgba(0,245,255,.14);}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:13px 22px;border-radius:var(--r);border:none;cursor:pointer;font-family:'Orbitron',monospace;font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;transition:all .15s;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden;}
+.btn:disabled{opacity:.3;cursor:not-allowed;pointer-events:none;}
+.btn:active{transform:scale(.97);}
+.btn::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.09) 0%,transparent 55%);pointer-events:none;}
+.btn-full{width:100%;}
+.btn-cyan{background:linear-gradient(135deg,var(--cyan) 0%,#00c0cc 100%);color:var(--black);box-shadow:0 0 26px rgba(0,245,255,.38),0 4px 14px rgba(0,0,0,.5);}
+.btn-cyan:hover{box-shadow:0 0 40px rgba(0,245,255,.55);transform:translateY(-1px);}
+.btn-pink{background:linear-gradient(135deg,var(--pink) 0%,#b0004a 100%);color:#fff;box-shadow:0 0 22px rgba(255,45,120,.38),0 4px 14px rgba(0,0,0,.5);}
+.btn-pink:hover{box-shadow:0 0 36px rgba(255,45,120,.5);}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--cyan);}
+.btn-outline:hover{border-color:var(--cyan);box-shadow:0 0 16px rgba(0,245,255,.18);}
+.btn-ghost{background:transparent;border:1px solid var(--muted);color:var(--muted2);}
+.btn-ghost:hover{border-color:var(--muted2);color:var(--silver2);}
+.btn-lime{background:linear-gradient(135deg,var(--lime) 0%,#80cc00 100%);color:var(--black);box-shadow:0 0 22px rgba(184,255,60,.3);}
+.btn-lime:hover{box-shadow:0 0 34px rgba(184,255,60,.45);}
+.btn-sm{padding:8px 14px;font-size:.58rem;}
+
+/* LANDING */
+#screen-landing{justify-content:center;}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:380px;margin-top:36px;}
+.role-card{background:linear-gradient(155deg,rgba(255,255,255,.04) 0%,rgba(0,0,0,.25) 100%);border:1px solid var(--border);border-radius:var(--r2);padding:26px 12px;cursor:pointer;text-align:center;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:10px;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden;}
+.role-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:0;transition:.2s;}
+.role-card:hover{border-color:var(--border2);transform:translateY(-4px);box-shadow:0 0 34px rgba(0,245,255,.11);}
+.role-card:hover::before{opacity:1;}
+.role-icon{font-size:2rem;filter:drop-shadow(0 0 8px rgba(0,245,255,.4));}
+.role-label{font-family:'Orbitron',monospace;font-size:.78rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);}
+.role-desc{font-size:.7rem;color:var(--muted2);line-height:1.5;}
+
+/* HOST TURN ANNOUNCEMENT */
+.host-announce{
+  background:linear-gradient(135deg,rgba(255,45,120,.12),rgba(157,0,255,.1));
+  border:1px solid rgba(255,45,120,.45);
+  border-radius:var(--r2);padding:20px 18px;width:100%;max-width:460px;
+  text-align:center;position:relative;overflow:hidden;
+  animation:announcePulse 2.5s ease-in-out infinite;
+}
+.host-announce::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--pink),transparent);}
+@keyframes announcePulse{0%,100%{box-shadow:0 0 18px rgba(255,45,120,.12)}50%{box-shadow:0 0 38px rgba(255,45,120,.28)}}
+.host-announce-eyebrow{font-family:'Orbitron',monospace;font-size:.52rem;letter-spacing:3px;text-transform:uppercase;color:var(--pink2);margin-bottom:8px;}
+.host-announce-name{font-family:'Orbitron',monospace;font-size:1.4rem;font-weight:900;background:linear-gradient(135deg,var(--pink),var(--pink2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;filter:drop-shadow(0 0 12px rgba(255,45,120,.4));}
+.host-announce-desc{font-size:.78rem;color:var(--muted2);line-height:1.55;}
+
+/* HOST ROTATE BADGE */
+.host-rotate-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,45,120,.1);border:1px solid rgba(255,45,120,.35);
+  border-radius:100px;padding:4px 14px;
+  font-family:'Orbitron',monospace;font-size:.52rem;letter-spacing:2px;color:var(--pink2);
+  margin-bottom:12px;
+}
+
+/* LOBBY */
+.lobby-layout{display:flex;flex-direction:column;gap:14px;width:100%;max-width:500px;}
+.qr-wrapper{background:white;border-radius:8px;padding:10px;display:inline-block;box-shadow:0 0 22px rgba(0,245,255,.2);}
+.game-code-big{font-family:'Orbitron',monospace;font-size:2.5rem;font-weight:900;letter-spacing:12px;background:linear-gradient(135deg,var(--cyan),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;margin:8px 0;filter:drop-shadow(0 0 14px rgba(0,245,255,.3));}
+.count-badge{background:rgba(0,245,255,.07);border:1px solid var(--border);border-radius:100px;padding:3px 12px;font-family:'Orbitron',monospace;font-size:.52rem;letter-spacing:2px;color:var(--cyan);}
+.player-chips{display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;}
+.chip{display:flex;align-items:center;gap:10px;background:rgba(0,245,255,.035);border:1px solid var(--border);border-radius:10px;padding:10px 14px;animation:slideIn .25s ease;}
+.chip.chip-host-turn{background:rgba(255,45,120,.07);border-color:rgba(255,45,120,.35);}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.chip-av{width:32px;height:32px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--cyan) 0%,var(--purple) 100%);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-weight:700;font-size:.68rem;color:#fff;box-shadow:0 0 10px rgba(0,245,255,.28);}
+.chip-av-host{background:linear-gradient(135deg,var(--pink) 0%,var(--purple) 100%) !important;box-shadow:0 0 10px rgba(255,45,120,.38) !important;}
+.chip-name{font-weight:600;font-size:.88rem;}
+.chip-meta{margin-left:auto;font-family:'Orbitron',monospace;font-size:.52rem;letter-spacing:1px;}
+.no-players{color:var(--muted);font-size:.72rem;text-align:center;padding:22px 0;font-family:'Orbitron',monospace;letter-spacing:2px;}
+
+/* GAME LAYOUT */
+.game-layout{display:flex;flex-direction:column;gap:14px;width:100%;max-width:520px;}
+.round-pill{background:rgba(0,245,255,.05);border:1px solid var(--border);border-radius:100px;padding:5px 18px;font-family:'Orbitron',monospace;font-size:.6rem;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.host-tag{background:rgba(255,45,120,.09);border:1px solid var(--border-pink);border-radius:100px;padding:3px 12px;font-family:'Orbitron',monospace;font-size:.52rem;color:var(--pink2);letter-spacing:2px;}
+.your-turn-tag{background:rgba(184,255,60,.1);border:1px solid rgba(184,255,60,.38);border-radius:100px;padding:3px 12px;font-family:'Orbitron',monospace;font-size:.52rem;color:var(--lime);letter-spacing:2px;animation:glowLime 1.8s ease-in-out infinite;}
+@keyframes glowLime{0%,100%{box-shadow:0 0 8px rgba(184,255,60,.1)}50%{box-shadow:0 0 20px rgba(184,255,60,.3)}}
+
+/* SONG INFO */
+.song-info-card{background:linear-gradient(135deg,rgba(0,245,255,.06) 0%,rgba(255,45,120,.04) 100%);border:1px solid var(--border2);border-radius:var(--r2);padding:16px 20px;width:100%;max-width:520px;position:relative;overflow:hidden;}
+.song-info-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--pink),transparent);opacity:.65;}
+.song-info-eyebrow{font-family:'Orbitron',monospace;font-size:.52rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted2);margin-bottom:6px;}
+.song-info-musical{font-family:'Orbitron',monospace;font-size:.95rem;font-weight:700;background:linear-gradient(135deg,var(--cyan),var(--pink2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.3;margin-bottom:3px;}
+.song-info-song{font-size:.8rem;color:var(--muted2);letter-spacing:.5px;}
+
+.host-pick-banner{
+  background:linear-gradient(135deg,rgba(255,45,120,.12),rgba(157,0,255,.08));
+  border:1px solid rgba(255,45,120,.4);border-radius:var(--r2);
+  padding:14px 18px;width:100%;max-width:520px;
+  position:relative;overflow:hidden;
+}
+.host-pick-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--pink),transparent);opacity:.7;}
+.host-pick-eyebrow{font-family:'Orbitron',monospace;font-size:.52rem;letter-spacing:3px;text-transform:uppercase;color:rgba(255,111,168,.7);margin-bottom:5px;display:flex;align-items:center;gap:6px;}
+.host-pick-line{font-size:.92rem;font-style:italic;color:var(--pink2);line-height:1.6;letter-spacing:.2px;}
+
+/* LYRIC CARDS */
+.lyric-line-card{background:rgba(255,255,255,.022);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;cursor:pointer;transition:all .18s;display:flex;align-items:flex-start;gap:12px;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden;}
+.lyric-line-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(0,245,255,.13),transparent);transition:width .22s;}
+.lyric-line-card:hover::before{width:55%;}
+.lyric-line-card:hover{border-color:rgba(0,245,255,.38);transform:translateX(4px);}
+.lyric-line-card.selected-host{border-color:var(--pink) !important;background:rgba(255,45,120,.08) !important;box-shadow:0 0 22px rgba(255,45,120,.18) !important;}
+.lyric-line-card.selected-host::before{width:100%;background:linear-gradient(90deg,rgba(255,45,120,.18),transparent) !important;opacity:.6;}
+.lyric-line-card.selected-player{border-color:var(--cyan);background:rgba(0,245,255,.065);box-shadow:0 0 22px rgba(0,245,255,.14),inset 0 1px 0 rgba(0,245,255,.18);}
+.lyric-line-card.selected-player::before{width:100%;opacity:.45;}
+.lyric-line-card.results-show{cursor:default;transform:none !important;}
+.lyric-line-card.results-show:hover::before{width:0;}
+.lyric-line-card.results-show:hover{border-color:var(--border);transform:none;}
+.lyric-line-card.host-winner{border-color:var(--lime) !important;background:rgba(184,255,60,.055) !important;box-shadow:0 0 26px rgba(184,255,60,.18) !important;}
+.lyric-line-card.you-got-it{border-color:var(--cyan) !important;background:rgba(0,245,255,.07) !important;}
+.line-num{font-family:'Orbitron',monospace;font-size:.58rem;color:var(--muted);width:18px;flex-shrink:0;margin-top:4px;letter-spacing:1px;}
+.line-text{font-size:.9rem;font-style:italic;font-weight:300;line-height:1.68;color:var(--silver2);flex:1;letter-spacing:.2px;}
+.line-tag{font-family:'Orbitron',monospace;font-size:.5rem;letter-spacing:2px;text-transform:uppercase;border-radius:100px;padding:2px 8px;margin-top:6px;display:inline-block;}
+.tag-host{background:rgba(255,45,120,.15);color:var(--pink2);border:1px solid rgba(255,45,120,.3);}
+.tag-you{background:rgba(0,245,255,.12);color:var(--cyan);border:1px solid rgba(0,245,255,.28);}
+.tag-match{background:rgba(184,255,60,.15);color:var(--lime);border:1px solid rgba(184,255,60,.3);}
+
+.vote-bar-wrap{margin-top:8px;}
+.vote-bar-bg{background:rgba(255,255,255,.055);border-radius:3px;height:4px;margin-top:5px;overflow:hidden;}
+.vote-bar-fill{height:4px;border-radius:3px;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .75s cubic-bezier(.34,1.56,.64,1);}
+.vote-bar-fill.host-bar{background:linear-gradient(90deg,var(--lime),#60d400);}
+.vote-count{font-family:'Orbitron',monospace;font-size:.58rem;color:var(--muted2);margin-top:4px;letter-spacing:1px;}
+.line-voters{font-size:.68rem;color:var(--muted);margin-top:3px;font-style:italic;}
+
+.waiting-overlay{background:rgba(0,245,255,.035);border:1px solid var(--border2);border-radius:var(--r2);padding:28px 20px;text-align:center;animation:glowpulse 2.5s ease-in-out infinite;}
+@keyframes glowpulse{0%,100%{box-shadow:0 0 18px rgba(0,245,255,.05)}50%{box-shadow:0 0 36px rgba(0,245,255,.13)}}
+.waiting-title{font-family:'Orbitron',monospace;font-size:.82rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;background:linear-gradient(135deg,var(--cyan),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;}
+.locked-preview{font-size:.88rem;font-style:italic;color:var(--muted2);margin-top:14px;padding:12px;background:rgba(255,255,255,.025);border-radius:var(--r);border-left:2px solid var(--cyan);line-height:1.65;}
+
+/* HOST-IS-PICKING waiting screen for players */
+.host-picking-waiting{
+  background:linear-gradient(135deg,rgba(255,45,120,.07),rgba(157,0,255,.06));
+  border:1px solid rgba(255,45,120,.28);border-radius:var(--r2);
+  padding:28px 22px;text-align:center;max-width:400px;width:100%;
+  animation:pinkpulse 2.5s ease-in-out infinite;
+}
+@keyframes pinkpulse{0%,100%{box-shadow:0 0 18px rgba(255,45,120,.06)}50%{box-shadow:0 0 36px rgba(255,45,120,.18)}}
+.spinning-host{width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,45,120,.2);border-top-color:var(--pink);animation:spin 1.2s linear infinite;margin:0 auto 16px;box-shadow:0 0 14px rgba(255,45,120,.22);}
+
+/* RESULT */
+.result-hero{background:linear-gradient(135deg,rgba(0,245,255,.07),rgba(255,45,120,.05));border:1px solid var(--border2);border-radius:var(--r2);padding:22px 20px;width:100%;max-width:520px;text-align:center;position:relative;overflow:hidden;}
+.result-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--pink),transparent);}
+.host-fave-display{font-size:.95rem;font-style:italic;line-height:1.72;color:var(--silver2);margin:14px 0;padding:16px;background:rgba(0,0,0,.35);border-radius:var(--r);border:1px solid rgba(184,255,60,.22);box-shadow:0 0 18px rgba(184,255,60,.055);letter-spacing:.2px;}
+.pts-big{font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;background:linear-gradient(135deg,var(--cyan),var(--lime));-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 12px rgba(0,245,255,.4));margin:6px 0;}
+.pts-zero{font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;color:var(--pink);filter:drop-shadow(0 0 10px rgba(255,45,120,.3));margin:6px 0;}
+.pts-host{font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;color:var(--pink2);filter:drop-shadow(0 0 10px rgba(255,45,120,.3));margin:6px 0;}
+
+/* PODIUM */
+.podium-stage{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin-bottom:22px;width:100%;max-width:380px;}
+.podium-slot{flex:1;border-radius:12px 12px 0 0;text-align:center;padding:14px 8px 12px;position:relative;overflow:hidden;}
+.podium-slot::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,currentColor,transparent);opacity:.7;}
+.pos-1{background:linear-gradient(180deg,rgba(0,245,255,.17),rgba(0,245,255,.04));border:1px solid rgba(0,245,255,.38);min-height:148px;color:var(--cyan);}
+.pos-2{background:linear-gradient(180deg,rgba(157,0,255,.14),rgba(157,0,255,.03));border:1px solid rgba(157,0,255,.32);min-height:108px;color:var(--purple);}
+.pos-3{background:linear-gradient(180deg,rgba(255,45,120,.12),rgba(255,45,120,.03));border:1px solid rgba(255,45,120,.28);min-height:78px;color:var(--pink);}
+.pod-rank{font-family:'Orbitron',monospace;font-size:1.5rem;font-weight:900;margin-bottom:2px;}
+.pos-1 .pod-rank{color:var(--cyan);text-shadow:0 0 18px rgba(0,245,255,.5);}
+.pos-2 .pod-rank{color:var(--purple);text-shadow:0 0 14px rgba(157,0,255,.45);}
+.pos-3 .pod-rank{color:var(--pink);text-shadow:0 0 12px rgba(255,45,120,.4);}
+.pod-medal{font-size:1.2rem;margin-bottom:5px;}
+.pod-name{font-weight:700;font-size:.7rem;color:var(--silver2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;letter-spacing:.5px;}
+.pod-pts{font-family:'Orbitron',monospace;font-size:.62rem;color:var(--muted2);}
+
+.fs-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(0,245,255,.055);}
+.fs-rank{font-family:'Orbitron',monospace;font-size:.62rem;color:var(--muted);width:20px;}
+.fs-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-weight:700;font-size:.62rem;color:#fff;flex-shrink:0;box-shadow:0 0 8px rgba(0,245,255,.18);}
+.fs-name{flex:1;font-size:.86rem;font-weight:500;}
+.fs-pts{font-family:'Orbitron',monospace;font-weight:700;color:var(--cyan);font-size:.8rem;}
+.fs-you{background:rgba(0,245,255,.045);border-radius:8px;padding:9px 8px;}
+
+.ended-title{font-family:'Orbitron',monospace;font-size:clamp(1.55rem,6.5vw,2.6rem);font-weight:900;line-height:1.1;background:linear-gradient(130deg,var(--cyan),var(--pink2),var(--lime));-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 22px rgba(0,245,255,.28));text-align:center;margin-bottom:6px;}
+.confetti-bar{display:flex;justify-content:center;gap:5px;margin-bottom:20px;flex-wrap:wrap;}
+.cpip{width:7px;height:7px;border-radius:1px;animation:cffall 2s ease-in-out infinite;}
+.cpip:nth-child(1){background:var(--cyan);animation-delay:0s;}
+.cpip:nth-child(2){background:var(--pink);animation-delay:.16s;}
+.cpip:nth-child(3){background:var(--lime);animation-delay:.32s;}
+.cpip:nth-child(4){background:var(--purple);animation-delay:.48s;}
+.cpip:nth-child(5){background:var(--cyan2);animation-delay:.64s;}
+.cpip:nth-child(6){background:var(--pink2);animation-delay:.8s;}
+.cpip:nth-child(7){background:var(--lime);animation-delay:.96s;}
+@keyframes cffall{0%,100%{transform:translateY(0) rotate(0);opacity:.6}50%{transform:translateY(-12px) rotate(45deg);opacity:1}}
+
+.overlay{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.8);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px;}
+.overlay.hidden{display:none;}
+.modal{background:var(--panel);border:1px solid var(--border2);border-radius:var(--r2);padding:28px 22px;width:100%;max-width:360px;box-shadow:0 0 60px rgba(0,245,255,.1),0 24px 64px rgba(0,0,0,.7);text-align:center;position:relative;overflow:hidden;}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.modal-title{font-family:'Orbitron',monospace;font-size:.85rem;font-weight:700;letter-spacing:2px;color:var(--cyan);margin-bottom:8px;text-transform:uppercase;}
+.modal-sub{font-size:.82rem;color:var(--muted2);margin-bottom:20px;line-height:1.6;}
+
+.spin{width:36px;height:36px;border-radius:50%;border:2px solid rgba(0,245,255,.14);border-top-color:var(--cyan);animation:spin 1s linear infinite;margin:0 auto 16px;box-shadow:0 0 12px rgba(0,245,255,.18);}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sep{height:1px;background:var(--border);margin:14px 0;}
+.muted{color:var(--muted);}
+.small{font-size:.8rem;}
+.center{text-align:center;}
+.mt8{margin-top:8px;}
+.mt16{margin-top:16px;}
+.mt24{margin-top:24px;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+@media(max-width:420px){.logo{font-size:1.35rem;}.game-code-big{font-size:2rem;letter-spacing:8px;}}
+</style>
+</head>
+<body>
+
+<div class="stars-bg" id="stars-bg"></div>
+<div id="fb-banner" class="connecting hidden">
+  <div class="fb-dot pulse"></div>
+  <span id="fb-banner-text">CONNECTING</span>
+</div>
+
+<!-- ══ LANDING ══ -->
+<div id="screen-landing" class="screen active" style="justify-content:center;">
+  <div style="text-align:center;margin-bottom:0">
+    <div class="logo-eyebrow">✦ a musical trivia experience ✦</div>
+    <div class="logo">THE FAVORITE<br>LINE OF MINE</div>
+    <div class="logo-sub">everyone plays · host rotates each round</div>
+  </div>
+  <div class="role-grid">
+    <div class="role-card" onclick="go('screen-create')">
+      <div class="role-icon">✦</div>
+      <div class="role-label">Create</div>
+      <div class="role-desc">Start a new room &amp; go first as host</div>
+    </div>
+    <div class="role-card" onclick="go('screen-join')">
+      <div class="role-icon">🎤</div>
+      <div class="role-label">Join</div>
+      <div class="role-desc">Enter a room code to play</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CREATE ══ -->
+<div id="screen-create" class="screen pt-banner">
+  <div style="text-align:center;margin-bottom:28px">
+    <div class="logo" style="font-size:1.4rem">THE FAVORITE<br>LINE OF MINE</div>
+  </div>
+  <div class="card">
+    <div class="card-title">CREATE ROOM</div>
+    <div class="field">
+      <label>Your Name</label>
+      <input type="text" id="create-name" maxlength="20" placeholder="your nickname" autocomplete="nickname"/>
+    </div>
+    <button class="btn btn-cyan btn-full mt8" onclick="createRoom()">✦ CREATE ROOM</button>
+    <div class="sep"></div>
+    <button class="btn btn-ghost btn-full btn-sm" onclick="go('screen-landing')">← BACK</button>
+  </div>
+</div>
+
+<!-- ══ JOIN ══ -->
+<div id="screen-join" class="screen pt-banner">
+  <div style="text-align:center;margin-bottom:28px">
+    <div class="logo" style="font-size:1.4rem">THE FAVORITE<br>LINE OF MINE</div>
+  </div>
+  <div class="card">
+    <div class="card-title">JOIN A ROOM</div>
+    <div class="field">
+      <label>Room Code</label>
+      <input type="text" id="join-code" maxlength="6" placeholder="ABC12"
+        style="text-transform:uppercase;letter-spacing:8px;font-size:1.35rem;text-align:center;font-family:'Orbitron',monospace"
+        oninput="this.value=this.value.toUpperCase()" inputmode="text" autocomplete="off"/>
+    </div>
+    <div class="field">
+      <label>Your Name</label>
+      <input type="text" id="join-name" maxlength="20" placeholder="your nickname" autocomplete="nickname"/>
+    </div>
+    <button class="btn btn-cyan btn-full mt8" onclick="joinGame()">▶ JOIN ROOM</button>
+    <div id="join-error" class="small center mt8" style="color:var(--pink2);font-family:'Orbitron',monospace;font-size:.58rem;letter-spacing:1px;display:none"></div>
+    <div class="sep"></div>
+    <button class="btn btn-ghost btn-full btn-sm" onclick="go('screen-landing')">← BACK</button>
+  </div>
+</div>
+
+<!-- ══ LOBBY (everyone sees this) ══ -->
+<div id="screen-lobby" class="screen pt-banner">
+  <div style="width:100%;max-width:500px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <div class="logo" style="font-size:.95rem;letter-spacing:-0.5px">FAVORITE LINE</div>
+    <span id="lobby-you-badge" class="host-tag" style="display:none">YOU · ROOM CREATOR</span>
+  </div>
+  <div class="lobby-layout">
+    <div class="card">
+      <div class="card-title"><span>LOBBY</span><span class="count-badge" id="lobby-count">1 JOINED</span></div>
+      <div id="lobby-player-list" class="player-chips"></div>
+      <div id="lobby-start-section" style="display:none">
+        <div class="sep"></div>
+        <button class="btn btn-cyan btn-full" onclick="startGame()">▶ START GAME</button>
+        <div class="small center mt8" style="font-family:'Orbitron',monospace;font-size:.5rem;letter-spacing:1.5px;color:var(--muted2)">YOU PICK FIRST · HOST ROTATES EACH ROUND</div>
+      </div>
+      <div id="lobby-wait-section" style="display:block">
+        <div class="sep"></div>
+        <div class="small center" style="font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:2px;color:var(--muted2)">WAITING FOR ROOM CREATOR TO START…</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="justify-content:center">ROOM CODE</div>
+      <div class="game-code-big" id="lobby-code">—</div>
+      <div class="small center" style="margin-bottom:12px;font-family:'Orbitron',monospace;font-size:.52rem;letter-spacing:2px;color:var(--muted2)">SHARE WITH FRIENDS</div>
+      <div class="sep"></div>
+      <div style="text-align:center;margin-bottom:12px"><div class="qr-wrapper"><div id="qrcode"></div></div></div>
+      <div id="join-url-text" class="small center" style="word-break:break-all;margin-bottom:10px;font-family:'Orbitron',monospace;font-size:.52rem;color:var(--muted2)"></div>
+      <button class="btn btn-outline btn-sm btn-full" onclick="copyLink()">📋 COPY JOIN LINK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ROUND ANNOUNCE (shown to all between rounds) ══ -->
+<div id="screen-announce" class="screen" style="justify-content:center;gap:16px;">
+  <div class="logo" style="font-size:.95rem;text-align:center;margin-bottom:8px">ROUND <span id="announce-round-num">1</span></div>
+  <div class="host-announce" style="max-width:400px;width:100%">
+    <div class="host-announce-eyebrow">🎬 THIS ROUND'S HOST</div>
+    <div class="host-announce-name" id="announce-host-name">—</div>
+    <div class="host-announce-desc" id="announce-host-desc">will pick their favorite line from the song.<br>Everyone else tries to match it!</div>
+  </div>
+  <div id="announce-cta" class="small" style="font-family:'Orbitron',monospace;font-size:.6rem;letter-spacing:2px;color:var(--muted2)">STARTING SHORTLY…</div>
+</div>
+
+<!-- ══ PICKING SCREEN (only the host-of-round sees this) ══ -->
+<div id="screen-picking" class="screen pt-banner">
+  <div style="width:100%;max-width:520px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+    <div class="logo" style="font-size:.88rem;letter-spacing:-0.5px">FAVORITE LINE</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="round-pill" style="margin:0">ROUND <span id="picking-round-num">1</span></div>
+      <span class="your-turn-tag">YOUR TURN 🎬</span>
+    </div>
+  </div>
+  <div class="game-layout">
+    <div class="song-info-card">
+      <div class="song-info-eyebrow">✦ THIS ROUND'S SONG</div>
+      <div class="song-info-musical" id="picking-musical-show">—</div>
+      <div class="song-info-song" id="picking-song-show">—</div>
+    </div>
+    <div class="card">
+      <div class="card-title">PICK YOUR FAVORITE LINE</div>
+      <div class="small" style="font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:2px;color:var(--muted2);margin-bottom:14px">YOUR PICK IS HIDDEN UNTIL REVEAL · +1 PT PER PLAYER WHO MATCHES YOU</div>
+      <div id="picking-list" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="sep"></div>
+      <button class="btn btn-pink btn-full" id="confirm-pick-btn" onclick="confirmHostPick()" disabled>🔒 LOCK IN MY PICK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VOTING SCREEN (everyone who isn't host-of-round + host sees after locking) ══ -->
+<div id="screen-voting" class="screen pt-banner">
+  <div class="logo" style="font-size:.95rem;margin-bottom:4px">FAVORITE LINE</div>
+  <div class="round-pill">ROUND <span id="voting-round-num">1</span></div>
+  <div style="width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px">
+    <div class="song-info-card">
+      <div class="song-info-eyebrow">FROM THE MUSICAL</div>
+      <div class="song-info-musical" id="voting-musical-show">—</div>
+      <div class="song-info-song" id="voting-song-show">—</div>
+    </div>
+    <!-- shown to non-host players -->
+    <div id="voting-guess-section">
+      <div class="small center" style="font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:2px;color:var(--muted2)">WHICH LINE DID <span id="voting-host-name-label">THE HOST</span> PICK? · +3 PTS IF YOU MATCH</div>
+      <div id="voting-lyrics-list" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div>
+    </div>
+    <!-- shown to the current round host after they've locked in -->
+    <div id="voting-host-wait" style="display:none">
+      <div class="waiting-overlay">
+        <div class="waiting-title">✦ LOCKED IN ✦</div>
+        <div class="small" style="font-family:'Orbitron',monospace;font-size:.58rem;letter-spacing:2px;color:var(--muted2)">WAITING FOR PLAYERS TO VOTE…</div>
+        <div class="host-pick-banner" style="margin-top:16px;background:rgba(0,0,0,0);border:1px solid rgba(255,45,120,.3)">
+          <div class="host-pick-eyebrow">🔐 YOUR SECRET PICK</div>
+          <div class="host-pick-line" id="voting-host-secret-line">—</div>
+        </div>
+      </div>
+    </div>
+    <!-- locked-in state for voters -->
+    <div id="voting-locked-card" style="display:none">
+      <div class="waiting-overlay">
+        <div class="waiting-title">✦ LOCKED IN ✦</div>
+        <div class="small" style="font-family:'Orbitron',monospace;font-size:.58rem;letter-spacing:2px;color:var(--muted2)">WAITING FOR THE REVEAL…</div>
+        <div class="locked-preview" id="voting-locked-preview"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HOST RESULTS VIEW (the game-manager sees this to control flow) ══ -->
+<div id="screen-results-host" class="screen pt-banner">
+  <div style="width:100%;max-width:520px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+    <div class="logo" style="font-size:.88rem;letter-spacing:-0.5px">FAVORITE LINE</div>
+    <div class="round-pill" style="margin:0">ROUND <span id="rh-round-num">1</span></div>
+  </div>
+  <div class="game-layout">
+    <div class="song-info-card">
+      <div class="song-info-eyebrow">✦ THIS ROUND'S SONG</div>
+      <div class="song-info-musical" id="rh-musical-show">—</div>
+      <div class="song-info-song" id="rh-song-show">—</div>
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <span id="rh-phase-label">PLAYERS VOTING</span>
+        <span class="count-badge" id="rh-vote-count">0 VOTED</span>
+      </div>
+      <div class="host-pick-banner" id="rh-pick-peek" style="margin-bottom:14px;display:none">
+        <div class="host-pick-eyebrow">🔐 <span id="rh-this-round-host-name">HOST</span>'S SECRET PICK</div>
+        <div class="host-pick-line" id="rh-pick-peek-text">—</div>
+      </div>
+      <div id="rh-results-list" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="sep"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-lime" style="flex:1" id="rh-reveal-btn" onclick="revealResults()" disabled>📊 REVEAL RESULTS</button>
+        <button class="btn btn-cyan" style="flex:1;display:none" id="rh-next-btn" onclick="nextRound()">⏭ NEXT ROUND</button>
+        <button class="btn btn-pink btn-sm" onclick="confirmEndGame()">🏁 END</button>
+      </div>
+    </div>
+    <div class="card" id="rh-voted-card">
+      <div class="card-title">WHO'S VOTED</div>
+      <div class="player-chips" id="rh-voted-list">
+        <div class="muted small" style="padding:8px 0;font-family:'Orbitron',monospace;font-size:.58rem;letter-spacing:1px">WAITING FOR VOTES…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PLAYER ROUND RESULT ══ -->
+<div id="screen-player-result" class="screen pt-banner" style="padding-top:32px">
+  <div class="logo" style="font-size:.9rem;margin-bottom:4px;text-align:center">ROUND <span id="res-round-num">1</span> RESULTS</div>
+  <div style="width:100%;max-width:480px;display:flex;flex-direction:column;gap:12px;margin-top:12px">
+    <div class="result-hero">
+      <div class="song-info-eyebrow" style="margin-bottom:6px">✦ <span id="res-round-host-name">THE HOST</span>'S FAVORITE LINE ✦</div>
+      <div class="song-info-musical" id="res-musical" style="font-size:.82rem">—</div>
+      <div class="song-info-song" id="res-song-name">—</div>
+      <div class="host-fave-display" id="res-host-line">—</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div id="res-pts-display" class="pts-big">+0</div>
+      <div id="res-pts-label" style="font-family:'Orbitron',monospace;font-size:.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted2)">THIS ROUND</div>
+      <div class="sep"></div>
+      <div id="res-your-vote" class="small" style="color:var(--muted2);font-family:'Orbitron',monospace;font-size:.58rem;letter-spacing:1px;line-height:1.6"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">SCOREBOARD</div>
+      <div id="res-scoreboard"></div>
+    </div>
+  </div>
+  <div class="small mt16" style="font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:2px;color:var(--muted)">WAITING FOR NEXT ROUND… ✦</div>
+</div>
+
+<!-- ══ FINAL SCREEN ══ -->
+<div id="screen-ended" class="screen" style="padding-top:36px;align-items:center">
+  <div class="ended-title">GAME OVER</div>
+  <div class="small center mt8" style="font-family:'Orbitron',monospace;font-size:.58rem;letter-spacing:3px;color:var(--muted2);margin-bottom:20px">FINAL STANDINGS</div>
+  <div class="confetti-bar">
+    <div class="cpip"></div><div class="cpip"></div><div class="cpip"></div>
+    <div class="cpip"></div><div class="cpip"></div><div class="cpip"></div><div class="cpip"></div>
+  </div>
+  <div class="podium-stage" id="final-podium"></div>
+  <div class="card" style="max-width:380px;width:100%;margin-bottom:24px">
+    <div class="card-title">FULL STANDINGS</div>
+    <div id="final-scores-rows"></div>
+  </div>
+  <button class="btn btn-cyan" style="max-width:380px;width:100%" onclick="location.reload()">↺ PLAY AGAIN</button>
+</div>
+
+<!-- END MODAL -->
+<div id="end-modal" class="overlay hidden">
+  <div class="modal">
+    <div class="modal-title">END THE GAME?</div>
+    <div class="modal-sub">Final scores will be shown to all players.</div>
+    <button class="btn btn-pink btn-full" onclick="endGame()">🏁 YES, SHOW RESULTS</button>
+    <button class="btn btn-ghost btn-full mt8" onclick="document.getElementById('end-modal').classList.add('hidden')">CANCEL</button>
+  </div>
+</div>
+
+<script>
+// ── STARS ──
+(function(){
+  const bg=document.getElementById('stars-bg');
+  const cols=['rgba(0,245,255,','rgba(255,45,120,','rgba(157,0,255,','rgba(184,255,60,','rgba(127,252,255,'];
+  for(let i=0;i<65;i++){
+    const el=document.createElement('div');el.className='star';
+    const sz=Math.random()*2.4+.8;
+    const c=cols[Math.floor(Math.random()*cols.length)];
+    el.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;background:${c}${(Math.random()*.65+.25).toFixed(2)});--dur:${2.2+Math.random()*4.5}s;--delay:${(Math.random()*5).toFixed(2)}s;`;
+    bg.appendChild(el);
+  }
+})();
+
+// ── FIREBASE ──
+const FB_CONFIG={
+  apiKey:"AIzaSyB9j3e0nLqCIfeL-MBuxGGySRH_GqBq2eU",
+  authDomain:"namethatmusical-4f26b.firebaseapp.com",
+  databaseURL:"https://namethatmusical-4f26b-default-rtdb.firebaseio.com",
+  projectId:"namethatmusical-4f26b",
+  storageBucket:"namethatmusical-4f26b.firebasestorage.app",
+  messagingSenderId:"52948074317",
+  appId:"1:52948074317:web:c865a3c297906424890104",
+  measurementId:"G-CGFX92FB5H"
+};
+
+// ── SONG POOL ──
+const SONG_POOL=[
+  {musical:"Hamilton",song:"Alexander Hamilton"},{musical:"Hamilton",song:"Aaron Burr, Sir"},{musical:"Hamilton",song:"My Shot"},{musical:"Hamilton",song:"The Schuyler Sisters"},{musical:"Hamilton",song:"The Room Where It Happens"},{musical:"Hamilton",song:"You'll Be Back"},{musical:"Hamilton",song:"Wait for It"},{musical:"Hamilton",song:"Satisfied"},{musical:"Hamilton",song:"Burn"},{musical:"Hamilton",song:"Helpless"},{musical:"Hamilton",song:"Guns and Ships"},{musical:"Hamilton",song:"Dear Theodosia"},{musical:"Hamilton",song:"Your Obedient Servant"},{musical:"Hamilton",song:"Ten Duel Commandments"},{musical:"Hamilton",song:"Non-Stop"},{musical:"Hamilton",song:"Say No to This"},{musical:"Hamilton",song:"Cabinet Battle #1"},{musical:"Hamilton",song:"It's Quiet Uptown"},{musical:"Hamilton",song:"Yorktown"},
+  {musical:"Dear Evan Hansen",song:"You Will Be Found"},{musical:"Dear Evan Hansen",song:"If I Could Tell Her"},{musical:"Dear Evan Hansen",song:"For Forever"},{musical:"Dear Evan Hansen",song:"Good For You"},{musical:"Dear Evan Hansen",song:"Anybody Have a Map?"},
+  {musical:"Be More Chill",song:"Two-Player Game"},{musical:"Be More Chill",song:"Michael in the Bathroom"},{musical:"Be More Chill",song:"The Pitiful Children"},{musical:"Be More Chill",song:"The Smartphone Hour (Rich Set a Fire)"},{musical:"Be More Chill",song:"Voices in My Head"},
+  {musical:"Heathers",song:"Candy Store"},{musical:"Heathers",song:"Dead Girl Walking"},{musical:"Heathers",song:"Beautiful"},{musical:"Heathers",song:"Fight for Me"},{musical:"Heathers",song:"Meant to Be Yours"},{musical:"Heathers",song:"My Dead Gay Son"},{musical:"Heathers",song:"Lifeboat"},{musical:"Heathers",song:"Big Fun"},{musical:"Heathers",song:"Kindergarten Boyfriend"},
+  {musical:"Mean Girls",song:"World Burn"},{musical:"Mean Girls",song:"Revenge Party"},{musical:"Mean Girls",song:"Someone Gets Hurt"},{musical:"Mean Girls",song:"Stupid with Love"},
+  {musical:"SIX",song:"Ex-Wives"},{musical:"SIX",song:"Heart of Stone"},{musical:"SIX",song:"All You Wanna Do"},{musical:"SIX",song:"Don't Lose Ur Head"},{musical:"SIX",song:"I Don't Need Your Love"},
+  {musical:"Wicked",song:"Defying Gravity"},{musical:"Wicked",song:"Popular"},{musical:"Wicked",song:"What Is This Feeling?"},{musical:"Wicked",song:"For Good"},{musical:"Wicked",song:"No Good Deed"},{musical:"Wicked",song:"The Wizard And I"},{musical:"Wicked",song:"Dancing Through Life"},
+  {musical:"Newsies",song:"Carrying The Banner"},{musical:"Newsies",song:"Santa Fe"},{musical:"Newsies",song:"Seize The Day"},{musical:"Newsies",song:"King Of New York"},{musical:"Newsies",song:"Watch What Happens"},{musical:"Newsies",song:"The World Will Know"},
+  {musical:"Mamma Mia!",song:"Dancing Queen"},{musical:"Mamma Mia!",song:"The Winner Takes It All"},{musical:"Mamma Mia!",song:"Mamma Mia"},{musical:"Mamma Mia!",song:"Super Trouper"},{musical:"Mamma Mia!",song:"Slipping Through My Fingers"},
+  {musical:"Frozen",song:"For the First Time in Forever"},{musical:"Frozen",song:"Love Is an Open Door"},{musical:"Frozen",song:"Do You Want to Build a Snowman?"},{musical:"Frozen",song:"In Summer"},{musical:"Frozen",song:"Monster"},
+  {musical:"Grease",song:"You're The One That I Want"},{musical:"Grease",song:"Summer Nights"},{musical:"Grease",song:"Hopelessly Devoted To You"},{musical:"Grease",song:"Beauty School Dropout"},
+  {musical:"Beauty and the Beast",song:"Belle"},{musical:"Beauty and the Beast",song:"Be Our Guest"},{musical:"Beauty and the Beast",song:"Gaston"},{musical:"Beauty and the Beast",song:"Evermore"},
+  {musical:"Little Shop of Horrors",song:"Skid Row (Downtown)"},{musical:"Little Shop of Horrors",song:"Feed Me (Git It!)"},{musical:"Little Shop of Horrors",song:"Suddenly, Seymour"},
+  {musical:"Les Misérables",song:"I Dreamed A Dream"},{musical:"Les Misérables",song:"Do You Hear The People Sing?"},{musical:"Les Misérables",song:"One Day More"},
+  {musical:"The Greatest Showman",song:"This Is Me"},{musical:"The Greatest Showman",song:"A Million Dreams"},{musical:"The Greatest Showman",song:"Never Enough"},{musical:"The Greatest Showman",song:"The Other Side"},
+  {musical:"Chicago",song:"Cell Block Tango"},{musical:"Chicago",song:"We Both Reached For The Gun"},
+  {musical:"SpongeBob SquarePants: The Musical",song:"Best Day Ever"},{musical:"SpongeBob SquarePants: The Musical",song:"Bikini Bottom Day"},
+  {musical:"Avenue Q",song:"If You Were Gay"},
+  {musical:"Into the Woods",song:"Agony"},{musical:"Into the Woods",song:"Last Midnight"},{musical:"Into the Woods",song:"Your Fault"},{musical:"Into the Woods",song:"On the Steps of the Palace"},
+  {musical:"Waitress",song:"When He Sees Me"},{musical:"Waitress",song:"Never Ever Getting Rid of Me"},
+  {musical:"Hadestown",song:"Wait for Me"},{musical:"Hadestown",song:"Why We Build the Wall"},
+  {musical:"The Phantom of the Opera",song:"The Music Of The Night"},{musical:"The Phantom of the Opera",song:"The Phantom Of The Opera"},
+  {musical:"Rent",song:"Seasons of Love"},
+  {musical:"Tick, Tick… Boom!",song:"30/90"},{musical:"Tick, Tick… Boom!",song:"Louder Than Words"},{musical:"Tick, Tick… Boom!",song:"Therapy"},
+  {musical:"Anastasia",song:"Once Upon a December"},
+  {musical:"Matilda the Musical",song:"Revolting Children"},
+  {musical:"Hairspray",song:"Good Morning Baltimore"},{musical:"Hairspray",song:"Mama, I'm a Big Girl Now"},
+  {musical:"Shucked",song:"Corn"},{musical:"Shucked",song:"Independently Owned"},{musical:"Shucked",song:"Maybe Love"},
+  {musical:"EPIC: The Musical",song:"Warrior of the Mind"},{musical:"EPIC: The Musical",song:"Get in the Water"},{musical:"EPIC: The Musical",song:"Would You Fall in Love with Me Again"},
+  {musical:"The Guy Who Didn't Like Musicals",song:"Join Us (And Die)"},{musical:"The Guy Who Didn't Like Musicals",song:"Show Stoppin' Number"},
+  {musical:"Beetlejuice",song:"Dead Mom"},{musical:"Beetlejuice",song:"That Beautiful Sound"},{musical:"Beetlejuice",song:"Say My Name"},{musical:"Beetlejuice",song:"Girl Scout"},{musical:"Beetlejuice",song:"What I Know Now"},
+  {musical:"Annie",song:"It's The Hard-Knock Life"},{musical:"Annie",song:"Tomorrow"},
+  {musical:"The Sound of Music",song:"Do-Re-Mi"},{musical:"The Sound of Music",song:"My Favorite Things"},
+  {musical:"Legally Blonde",song:"Omigod You Guys"},{musical:"Legally Blonde",song:"There! Right There!"},
+  {musical:"Moulin Rouge!",song:"Lady Marmalade"},
+  {musical:"Something Rotten!",song:"Hard to Be the Bard"},{musical:"Something Rotten!",song:"A Musical"},
+  {musical:"Ride the Cyclone",song:"Talia"},{musical:"Ride the Cyclone",song:"The Ballad of Jane Doe"},{musical:"Ride the Cyclone",song:"What the World Needs"},
+  {musical:"Cats",song:"Memory"},
+  {musical:"Death Becomes Her",song:"That Was Then, This Is Now"},{musical:"Death Becomes Her",song:"For the Gaze"},
+  {musical:"Nerdy Prudes Must Die",song:"Nerdy Prudes Must Die"},{musical:"Nerdy Prudes Must Die",song:"Dirty Girl"},
+  {musical:"Maybe Happy Ending",song:"Why Love"},{musical:"Maybe Happy Ending",song:"World Within My Room"},
+  {musical:"La La Land",song:"Another Day Of Sun"},{musical:"La La Land",song:"A Lovely Night"},
+  {musical:"Trail to Oregon",song:"Gone to Oregon"},{musical:"Trail to Oregon",song:"Independence!"},
+  {musical:"Firebringer",song:"Chorn"},
+  {musical:"Urinetown",song:"Run, Freedom, Run!"},
+  {musical:"21 Chump Street",song:"What the Heck I Gotta Do"},
+  {musical:"Tuck Everlasting",song:"Good Girl Winnie Foster"},
+  {musical:"Twisted",song:"If I Believed"},
+  {musical:"Percy Jackson: The Lightning Thief",song:"The Campfire Song"},
+];
+
+function songKey(m,s){return(m+'___'+s).replace(/[^a-zA-Z0-9_]/g,'_');}
+
+// ── STATE ──
+let db,gameRef,playersRef,roundRef,votesRef,lyricsRef;
+let gameCode='',myPlayerId='',myPlayerName='';
+let isRoomCreator=false; // only the room creator can reveal results & end game
+let currentRound=0;
+let currentLines=[],myVote=null,hasVoted=false;
+let roundHostPickedIndex=null; // only known after reveal; or if I am host-of-round, I know it
+let iAmHostThisRound=false; // am I the host for THIS specific round?
+let usedSongKeys=new Set(),allLyrics={};
+let lastRoundNum=-1,lastPhase='';
+let playerOrder=[];  // ordered array of player IDs for host rotation
+
+// ── FIREBASE INIT ──
+function initFirebase(){
+  showBanner('connecting','CONNECTING');
+  try{
+    if(!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+    db=firebase.database();
+    db.ref('.info/connected').on('value',snap=>{
+      if(snap.val()===true){showBanner('connected','✦ CONNECTED');setTimeout(hideBanner,2600);}
+      else showBanner('error','✗ DISCONNECTED');
+    });
+    lyricsRef=db.ref('lyrics');
+    lyricsRef.once('value',snap=>{allLyrics=snap.val()||{};});
+  }catch(e){showBanner('error','ERROR: '+e.message);}
+}
+function showBanner(type,msg){
+  const b=document.getElementById('fb-banner');
+  b.className=type;
+  b.querySelector('.fb-dot').className='fb-dot'+(type==='connecting'?' pulse':'');
+  document.getElementById('fb-banner-text').textContent=msg;
+}
+function hideBanner(){document.getElementById('fb-banner').classList.add('hidden');}
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ── CREATE ROOM ──
+function createRoom(){
+  const name=document.getElementById('create-name').value.trim();
+  if(!name){alert('Enter your name!');return;}
+  gameCode=Math.random().toString(36).substring(2,7).toUpperCase();
+  myPlayerName=name;
+  myPlayerId='p_'+Math.random().toString(36).substring(2,10);
+  isRoomCreator=true;
+
+  gameRef=db.ref('games/'+gameCode);
+  playersRef=db.ref('games/'+gameCode+'/players');
+  roundRef=db.ref('games/'+gameCode+'/round');
+  votesRef=db.ref('games/'+gameCode+'/votes');
+
+  gameRef.set({status:'lobby',creatorId:myPlayerId,round:{number:0,phase:'waiting'},hostOrder:[]});
+  playersRef.child(myPlayerId).set({name,score:0,joined:Date.now(),order:0});
+  playersRef.child(myPlayerId).onDisconnect().remove();
+
+  setupLobbyUI();
+  go('screen-lobby');
+  listenLobby();
+}
+
+function setupLobbyUI(){
+  document.getElementById('lobby-code').textContent=gameCode;
+  document.getElementById('qrcode').innerHTML='';
+  const joinUrl=location.href.split('?')[0]+'?code='+gameCode;
+  document.getElementById('join-url-text').textContent=joinUrl;
+  new QRCode(document.getElementById('qrcode'),{text:joinUrl,width:140,height:140,colorDark:'#04040a',colorLight:'#ffffff'});
+
+  if(isRoomCreator){
+    document.getElementById('lobby-you-badge').style.display='';
+    document.getElementById('lobby-start-section').style.display='';
+    document.getElementById('lobby-wait-section').style.display='none';
+  } else {
+    document.getElementById('lobby-you-badge').style.display='none';
+    document.getElementById('lobby-start-section').style.display='none';
+    document.getElementById('lobby-wait-section').style.display='block';
+  }
+}
+
+function listenLobby(){
+  playersRef.on('value',snap=>{
+    const players=snap.val()||{};
+    renderLobbyPlayers(players);
+  });
+  // Watch for game start
+  gameRef.child('status').on('value',snap=>{
+    if(snap.val()==='playing') enterGame();
+    if(snap.val()==='ended') showEndScreen();
+  });
+}
+
+function renderLobbyPlayers(players){
+  const arr=Object.values(players).sort((a,b)=>(a.joined||0)-(b.joined||0));
+  document.getElementById('lobby-count').textContent=arr.length+' JOINED';
+  const list=document.getElementById('lobby-player-list');
+  if(!arr.length){list.innerHTML='<div class="no-players">WAITING FOR PLAYERS…</div>';return;}
+  list.innerHTML=arr.map((p,i)=>`
+    <div class="chip ${i===0?'chip-host-turn':''}">
+      <div class="chip-av ${i===0?'chip-av-host':''}">${esc(p.name)[0].toUpperCase()}</div>
+      <div class="chip-name">${esc(p.name)}</div>
+      <div class="chip-meta" style="color:${i===0?'var(--pink2)':'var(--muted2)'}">${i===0?'🎬 FIRST HOST':''}</div>
+    </div>`).join('');
+}
+
+function copyLink(){navigator.clipboard.writeText(document.getElementById('join-url-text').textContent).then(()=>alert('Link copied! ✦'));}
+
+async function startGame(){
+  const snap=await playersRef.once('value');
+  const players=snap.val()||{};
+  if(Object.keys(players).length<1){alert('Need at least 1 other player!');return;}
+  // Build player order from join order
+  const order=Object.entries(players).sort((a,b)=>(a[1].joined||0)-(b[1].joined||0)).map(([pid])=>pid);
+  gameRef.update({status:'playing',hostOrder:order});
+  currentRound=1;
+  loadRound(1,order);
+}
+
+// ── ENTER GAME (non-creator players) ──
+function enterGame(){
+  // Start listening to round
+  roundRef.on('value',snap=>{
+    const r=snap.val();if(!r) return;
+    handleRoundState(r);
+  });
+}
+
+// ── LOAD ROUND (room creator calls this) ──
+async function loadRound(roundNum, order){
+  const lSnap=await lyricsRef.once('value');
+  allLyrics=lSnap.val()||{};
+
+  let eligible=SONG_POOL.filter(s=>{
+    if(usedSongKeys.has(songKey(s.musical,s.song))) return false;
+    const st=allLyrics[songKey(s.musical,s.song)];
+    return st&&st.lines&&st.lines.length>=6;
+  });
+  if(!eligible.length){
+    usedSongKeys.clear();
+    eligible=SONG_POOL.filter(s=>{const st=allLyrics[songKey(s.musical,s.song)];return st&&st.lines&&st.lines.length>=6;});
+  }
+  if(!eligible.length){alert('No songs with lyrics!');return;}
+
+  const pick=eligible[Math.floor(Math.random()*eligible.length)];
+  const key=songKey(pick.musical,pick.song);
+  usedSongKeys.add(key);
+  const pool=[...allLyrics[key].lines].filter(l=>l&&l.length>=15);
+  const shuffled=[...pool].sort(()=>Math.random()-.5);
+  let lines=shuffled.slice(0,6);
+  while(lines.length<6&&pool.length) lines.push(pool[lines.length%pool.length]);
+  lines=lines.slice(0,6);
+
+  // Determine host for this round via rotation
+  const hostIdx=(roundNum-1)%order.length;
+  const roundHostId=order[hostIdx];
+
+  // Get host name
+  const psnap=await playersRef.once('value');
+  const players=psnap.val()||{};
+  const roundHostName=(players[roundHostId]||{name:'?'}).name;
+
+  votesRef.remove();
+  roundRef.set({
+    number:roundNum,
+    phase:'announcing',
+    musical:pick.musical,
+    song:pick.song,
+    lines,
+    roundHostId,
+    roundHostName,
+  });
+
+  // Announce for 3 seconds then move to host-picking
+  setTimeout(()=>{
+    roundRef.update({phase:'host-picking'});
+  },3500);
+}
+
+// ── HANDLE ROUND STATE (all clients) ──
+function handleRoundState(r){
+  if(!r||!r.phase) return;
+  const cur=document.querySelector('.screen.active');
+  if(cur&&cur.id==='screen-ended') return;
+
+  if(r.number!==lastRoundNum){
+    lastRoundNum=r.number;
+    hasVoted=false;myVote=null;
+    iAmHostThisRound=(r.roundHostId===myPlayerId);
+    roundHostPickedIndex=null;
+    currentLines=r.lines||[];
+  }
+
+  if(r.phase==='announcing'){
+    showAnnounce(r);
+
+  } else if(r.phase==='host-picking'){
+    if(iAmHostThisRound){
+      showPickingScreen(r);
+    } else {
+      // Players wait — show announce screen still or a waiting overlay
+      showHostPickingWait(r);
+    }
+
+  } else if(r.phase==='voting'){
+    currentLines=r.lines||[];
+    if(iAmHostThisRound){
+      // Host sees the vote tracker (managed by room creator separately)
+      // If I'm also the room creator, show the results-host screen
+      // If not, show voting-host-wait
+      if(isRoomCreator){
+        showResultsHostScreen(r);
+      } else {
+        showVotingHostWait(r);
+      }
+    } else {
+      if(hasVoted){
+        go('screen-voting');
+        document.getElementById('voting-guess-section').style.display='none';
+        document.getElementById('voting-locked-card').style.display='block';
+        document.getElementById('voting-host-wait').style.display='none';
+      } else {
+        showVotingScreen(r);
+      }
+    }
+    // Room creator watches votes to enable reveal button
+    if(isRoomCreator) watchVotesForReveal(r);
+
+  } else if(r.phase==='results'){
+    roundHostPickedIndex=r.hostPickIndex;
+    if(cur&&cur.id==='screen-player-result') return;
+    if(isRoomCreator&&!iAmHostThisRound){
+      showResultsHostScreen(r);
+    } else if(isRoomCreator&&iAmHostThisRound){
+      showResultsHostScreen(r);
+    } else {
+      showPlayerResult(r);
+    }
+  }
+}
+
+// ── ANNOUNCE SCREEN ──
+function showAnnounce(r){
+  document.getElementById('announce-round-num').textContent=r.number;
+  document.getElementById('announce-host-name').textContent=r.roundHostName||'—';
+  const isMe=r.roundHostId===myPlayerId;
+  document.getElementById('announce-host-desc').textContent=isMe
+    ? 'That\'s YOU! Pick your favorite line — everyone else will try to match it.'
+    : 'will pick their favorite line from the song. Try to guess which one!';
+  document.getElementById('announce-cta').textContent=isMe?'GET READY TO PICK…':'STARTING SHORTLY…';
+  go('screen-announce');
+}
+
+// ── HOST-PICKING WAIT (players see this while host picks) ──
+function showHostPickingWait(r){
+  // Reuse announce screen with a modified message
+  document.getElementById('announce-round-num').textContent=r.number;
+  document.getElementById('announce-host-name').textContent=r.roundHostName||'—';
+  document.getElementById('announce-host-desc').textContent='is choosing their favorite line… Get ready to guess!';
+  document.getElementById('announce-cta').innerHTML=`<div class="spinning-host" style="width:28px;height:28px;border-width:2px;margin:8px auto 0"></div>`;
+  go('screen-announce');
+}
+
+// ── PICKING SCREEN (host-of-round) ──
+function showPickingScreen(r){
+  document.getElementById('picking-round-num').textContent=r.number;
+  document.getElementById('picking-musical-show').textContent=r.musical||'—';
+  document.getElementById('picking-song-show').textContent=r.song||'—';
+  currentLines=r.lines||[];
+
+  document.getElementById('picking-list').innerHTML=currentLines.map((line,i)=>`
+    <div class="lyric-line-card" id="pick-${i}" onclick="selectLine(${i})">
+      <div class="line-num">${i+1}</div>
+      <div class="line-text">${esc(line)}</div>
+    </div>`).join('');
+  document.getElementById('confirm-pick-btn').disabled=true;
+  go('screen-picking');
+}
+
+let myPickedIndex=null;
+function selectLine(idx){
+  myPickedIndex=idx;
+  document.querySelectorAll('[id^="pick-"]').forEach(el=>el.classList.remove('selected-host'));
+  const el=document.getElementById('pick-'+idx);
+  if(el) el.classList.add('selected-host');
+  document.getElementById('confirm-pick-btn').disabled=false;
+}
+
+function confirmHostPick(){
+  if(myPickedIndex===null) return;
+  // Store pick in Firebase — but not the index yet (secret until reveal)
+  // We store it encrypted-ish as a separate field only the host knows locally
+  roundHostPickedIndex=myPickedIndex;
+  // Transition to voting phase; lines already in round data
+  roundRef.update({
+    phase:'voting',
+    // hostPickIndex is NOT written yet — kept local until reveal
+  });
+
+  if(isRoomCreator){
+    // Room creator shows the results-host screen
+    roundRef.once('value').then(snap=>showResultsHostScreen(snap.val()));
+  } else {
+    showVotingHostWait({roundHostName:myPlayerName,lines:currentLines});
+  }
+}
+
+// ── VOTING HOST WAIT ──
+function showVotingHostWait(r){
+  go('screen-voting');
+  document.getElementById('voting-round-num').textContent=r.number||lastRoundNum;
+  document.getElementById('voting-musical-show').textContent=r.musical||'—';
+  document.getElementById('voting-song-show').textContent=r.song||'—';
+  document.getElementById('voting-guess-section').style.display='none';
+  document.getElementById('voting-locked-card').style.display='none';
+  document.getElementById('voting-host-wait').style.display='block';
+  document.getElementById('voting-host-secret-line').textContent=currentLines[roundHostPickedIndex]||currentLines[myPickedIndex]||'—';
+}
+
+// ── VOTING SCREEN (non-host players) ──
+function showVotingScreen(r){
+  go('screen-voting');
+  document.getElementById('voting-round-num').textContent=r.number;
+  document.getElementById('voting-musical-show').textContent=r.musical||'—';
+  document.getElementById('voting-song-show').textContent=r.song||'—';
+  document.getElementById('voting-host-name-label').textContent=r.roundHostName||'THE HOST';
+  document.getElementById('voting-guess-section').style.display='block';
+  document.getElementById('voting-locked-card').style.display='none';
+  document.getElementById('voting-host-wait').style.display='none';
+
+  document.getElementById('voting-lyrics-list').innerHTML=(r.lines||[]).map((line,i)=>`
+    <div class="lyric-line-card" id="vline-${i}" onclick="castVote(${i})">
+      <div class="line-num">${i+1}</div>
+      <div class="line-text">${esc(line)}</div>
+    </div>`).join('');
+}
+
+function castVote(lineIndex){
+  if(hasVoted) return;
+  hasVoted=true;myVote=lineIndex;
+  document.querySelectorAll('[id^="vline-"]').forEach(el=>el.classList.remove('selected-player'));
+  const el=document.getElementById('vline-'+lineIndex);if(el) el.classList.add('selected-player');
+  votesRef.child(myPlayerId).set({lineIndex,playerName:myPlayerName,ts:Date.now()});
+  setTimeout(()=>{
+    document.getElementById('voting-guess-section').style.display='none';
+    document.getElementById('voting-locked-card').style.display='block';
+    document.getElementById('voting-locked-preview').textContent=currentLines[lineIndex]||'';
+  },300);
+}
+
+// ── RESULTS HOST SCREEN (room creator) ──
+function showResultsHostScreen(r){
+  go('screen-results-host');
+  document.getElementById('rh-round-num').textContent=r.number||lastRoundNum;
+  document.getElementById('rh-musical-show').textContent=r.musical||'—';
+  document.getElementById('rh-song-show').textContent=r.song||'—';
+  document.getElementById('rh-this-round-host-name').textContent=r.roundHostName||'HOST';
+  currentLines=r.lines||currentLines;
+
+  // Show pick peek if we know it (we're the host-of-round or results phase)
+  const pickIdx=r.phase==='results'?r.hostPickIndex:roundHostPickedIndex;
+  if(pickIdx!=null){
+    document.getElementById('rh-pick-peek-text').textContent=currentLines[pickIdx]||'—';
+    document.getElementById('rh-pick-peek').style.display='block';
+  }
+
+  if(r.phase==='results'){
+    document.getElementById('rh-phase-label').textContent='RESULTS';
+    document.getElementById('rh-reveal-btn').disabled=true;
+    document.getElementById('rh-next-btn').style.display='';
+    renderResultsList(true,r.tally||{},r.hostPickIndex,null,null);
+    watchVotesForReveal(r); // to populate voter names
+  } else {
+    document.getElementById('rh-phase-label').textContent='PLAYERS VOTING';
+    document.getElementById('rh-next-btn').style.display='none';
+    document.getElementById('rh-reveal-btn').disabled=true;
+    renderResultsList(false,{},null,null,null);
+  }
+}
+
+function watchVotesForReveal(r){
+  votesRef.off();
+  votesRef.on('value',snap=>{
+    const votes=snap.val()||{};
+    const pids=Object.keys(votes);
+    document.getElementById('rh-vote-count').textContent=pids.length+' VOTED';
+    if(r.phase!=='results') document.getElementById('rh-reveal-btn').disabled=pids.length===0;
+
+    playersRef.once('value').then(psnap=>{
+      const players=psnap.val()||{};
+      const total=Object.keys(players).length;
+      // Subtract 1 for the round host who doesn't vote
+      const nonHostCount=Math.max(0,total-1);
+      document.getElementById('rh-voted-list').innerHTML=
+        pids.map(pid=>{const p=players[pid]||{name:'?'};return`<div class="chip"><div class="chip-av">${esc(p.name)[0].toUpperCase()}</div><div class="chip-name">${esc(p.name)}</div><div class="chip-meta" style="color:var(--lime)">✓ VOTED</div></div>`;}).join('')+
+        `<div style="margin-top:6px;font-family:'Orbitron',monospace;font-size:.52rem;letter-spacing:2px;color:var(--muted2)">${nonHostCount-pids.length>0?nonHostCount-pids.length+' YET TO VOTE':''}</div>`;
+
+      if(r.phase==='results'){
+        const tally={};
+        Object.values(votes).forEach(v=>{if(v.lineIndex!=null) tally[v.lineIndex]=(tally[v.lineIndex]||0)+1;});
+        const totalVotes=Object.values(tally).reduce((a,b)=>a+b,0);
+        renderResultsList(true,tally,r.hostPickIndex,players,votes,totalVotes);
+      }
+    });
+  });
+}
+
+function renderResultsList(showResults,tally,hostPickIdx,players,votes,totalVotes){
+  const list=document.getElementById('rh-results-list');
+  list.innerHTML=currentLines.map((line,i)=>{
+    const vc=tally?tally[i]||0:0;
+    const isHostPick=hostPickIdx!=null&&parseInt(i)===parseInt(hostPickIdx);
+    const tv=totalVotes||0;
+    const pct=showResults&&tv>0?Math.round(vc/tv*100):0;
+    const voterNames=showResults&&votes&&players
+      ?Object.entries(votes).filter(([,v])=>parseInt(v.lineIndex)===i).map(([pid])=>(players[pid]||{name:'?'}).name)
+      :[];
+    let cls='results-show';
+    if(showResults&&isHostPick) cls+=' host-winner';
+    const tags=[];
+    if(showResults&&isHostPick) tags.push('<span class="line-tag tag-host">🎬 HOST\'S PICK</span>');
+    return`<div class="lyric-line-card ${cls}" id="rhline-${i}">
+      <div class="line-num">${i+1}</div>
+      <div style="flex:1">
+        <div class="line-text">${esc(line)}</div>
+        ${tags.join('')}
+        ${showResults?`<div class="vote-bar-wrap">
+          <div class="vote-bar-bg"><div class="vote-bar-fill${isHostPick?' host-bar':''}" id="rhbar-${i}" style="width:0%"></div></div>
+          <div class="vote-count">${vc} VOTE${vc===1?'':'S'} · ${pct}%</div>
+          ${voterNames.length?`<div class="line-voters">${voterNames.map(n=>esc(n)).join(', ')}</div>`:''}
+        </div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+  if(showResults){
+    setTimeout(()=>currentLines.forEach((_,i)=>{
+      const bar=document.getElementById('rhbar-'+i);
+      if(bar) bar.style.width=(tv&&tv>0?Math.round((tally[i]||0)/tv*100):0)+'%';
+    }),80);
+  }
+}
+
+// ── REVEAL RESULTS (room creator) ──
+function revealResults(){
+  document.getElementById('rh-reveal-btn').disabled=true;
+  // The round host's pick index: if iAmHostThisRound then it's roundHostPickedIndex (local)
+  // Otherwise we need to get it from the round host's local state — but since round host
+  // stored it locally, we need a way to get it. Solution: when host confirms pick, they
+  // write their pick to a protected path (or the room creator IS always the one who picks,
+  // or we require the host-of-round to be the one who reveals).
+  // 
+  // Better approach: when host of round confirms their pick, they write it to
+  // games/CODE/pendingPick (only the host writes this) and the room creator reads it.
+  // BUT since security rules aren't set up, we'll instead have the host-of-round
+  // also be responsible for revealing IF they are NOT the room creator.
+  // If they ARE the room creator, it's already in roundHostPickedIndex.
+  //
+  // Actually simplest: make the host-of-round always the one who clicks Reveal.
+  // Room creator's "Results Host" screen is only shown when they ARE the host-of-round
+  // OR when they are the room creator and not this round's host.
+  // 
+  // Since we wrote roundHostPickedIndex into Firebase as 'pendingHostPick' when they locked in:
+  // Let's read it from there.
+
+  db.ref('games/'+gameCode+'/pendingHostPick').once('value').then(async snap=>{
+    const hostPickIndex=snap.val();
+    if(hostPickIndex==null){alert('Error: host pick not found.');return;}
+
+    const vsnap=await votesRef.once('value');
+    const votes=vsnap.val()||{};
+    const psnap=await playersRef.once('value');
+    const players=psnap.val()||{};
+    const rsnap=await roundRef.once('value');
+    const r=rsnap.val()||{};
+
+    const tally={};
+    Object.values(votes).forEach(v=>{if(v.lineIndex!=null) tally[v.lineIndex]=(tally[v.lineIndex]||0)+1;});
+    const totalVotes=Object.values(tally).reduce((a,b)=>a+b,0);
+
+    // Score: players who matched host pick get +3
+    Object.entries(votes).forEach(([pid,v])=>{
+      if(parseInt(v.lineIndex)===parseInt(hostPickIndex)){
+        playersRef.child(pid+'/score').transaction(val=>(val||0)+3);
+      }
+    });
+
+    // Score: round host gets +1 per player who matched their pick
+    const matchCount=tally[hostPickIndex]||0;
+    if(matchCount>0&&r.roundHostId){
+      playersRef.child(r.roundHostId+'/score').transaction(val=>(val||0)+matchCount);
+    }
+
+    roundRef.update({
+      phase:'results',
+      hostPickIndex,
+      hostPickLine:currentLines[hostPickIndex],
+      tally,
+    });
+    document.getElementById('rh-next-btn').style.display='';
+    renderResultsList(true,tally,hostPickIndex,players,votes,totalVotes);
+    document.getElementById('rh-pick-peek-text').textContent=currentLines[hostPickIndex]||'—';
+    document.getElementById('rh-pick-peek').style.display='block';
+    document.getElementById('rh-phase-label').textContent='RESULTS';
+  });
+}
+
+function nextRound(){
+  currentRound++;
+  document.getElementById('rh-next-btn').style.display='none';
+  // Get current host order
+  db.ref('games/'+gameCode+'/hostOrder').once('value').then(snap=>{
+    playerOrder=snap.val()||[];
+    loadRound(currentRound,playerOrder);
+  });
+}
+
+// ── PLAYER RESULT ──
+async function showPlayerResult(r){
+  document.getElementById('res-round-num').textContent=r.number;
+  document.getElementById('res-musical').textContent=r.musical||'—';
+  document.getElementById('res-song-name').textContent=r.song||'—';
+  document.getElementById('res-round-host-name').textContent=r.roundHostName||'THE HOST';
+
+  const hostLine=r.hostPickLine||'—';
+  document.getElementById('res-host-line').textContent=hostLine;
+
+  // Was I the host this round? Then show host scoring info
+  const wasIHost=r.roundHostId===myPlayerId;
+  const matched=!wasIHost&&myVote!=null&&r.hostPickIndex!=null&&parseInt(myVote)===parseInt(r.hostPickIndex);
+  const didVote=!wasIHost&&myVote!=null;
+
+  const ptsEl=document.getElementById('res-pts-display');
+  const lblEl=document.getElementById('res-pts-label');
+
+  if(wasIHost){
+    const matchCount=r.tally?r.tally[r.hostPickIndex]||0:0;
+    ptsEl.className='pts-host';ptsEl.textContent='+'+matchCount;
+    lblEl.textContent=matchCount+' PLAYER'+(matchCount===1?'':'S')+' MATCHED YOUR PICK';
+    lblEl.style.color=matchCount>0?'var(--pink2)':'var(--muted2)';
+    document.getElementById('res-your-vote').textContent='YOU WERE THE HOST THIS ROUND 🎬';
+  } else if(matched){
+    ptsEl.className='pts-big';ptsEl.textContent='+3';
+    lblEl.textContent='YOU MATCHED THE HOST! ✦';lblEl.style.color='var(--lime)';
+  } else {
+    ptsEl.className='pts-zero';ptsEl.textContent='+0';
+    lblEl.textContent=didVote?'NOT THE HOST\'S PICK THIS ROUND':'NO VOTE THIS ROUND';
+    lblEl.style.color=didVote?'var(--pink2)':'var(--muted2)';
+  }
+
+  if(!wasIHost){
+    const myVoteLine=didVote&&currentLines?currentLines[myVote]||'?':'—';
+    document.getElementById('res-your-vote').textContent=didVote?'YOUR PICK: "'+myVoteLine+'"':'YOU DID NOT VOTE';
+  }
+
+  const psnap=await playersRef.once('value');
+  const players=psnap.val()||{};
+  const sorted=Object.values(players).sort((a,b)=>(b.score||0)-(a.score||0));
+  document.getElementById('res-scoreboard').innerHTML=sorted.map((p,i)=>`
+    <div class="fs-row ${p.name===myPlayerName?'fs-you':''}">
+      <div class="fs-rank">${i+1}</div>
+      <div class="fs-av">${esc(p.name)[0].toUpperCase()}</div>
+      <div class="fs-name">${esc(p.name)}${p.name===myPlayerName?' ◀':''}</div>
+      <div class="fs-pts">${p.score||0}</div>
+    </div>`).join('');
+  go('screen-player-result');
+}
+
+// ── END GAME ──
+function confirmEndGame(){document.getElementById('end-modal').classList.remove('hidden');}
+
+async function endGame(){
+  document.getElementById('end-modal').classList.add('hidden');
+  gameRef.update({status:'ended'});
+}
+
+function showEndScreen(){
+  playersRef.once('value').then(snap=>{
+    const players=snap.val()||{};
+    const sorted=Object.values(players).sort((a,b)=>(b.score||0)-(a.score||0));
+    const positions=[
+      {data:sorted[1],cls:'pos-2',rank:'2',medal:'🥈'},
+      {data:sorted[0],cls:'pos-1',rank:'1',medal:'🥇'},
+      {data:sorted[2],cls:'pos-3',rank:'3',medal:'🥉'},
+    ];
+    document.getElementById('final-podium').innerHTML=positions.filter(p=>p.data).map(p=>`
+      <div class="podium-slot ${p.cls}">
+        <div class="pod-rank">${p.rank}</div>
+        <div class="pod-medal">${p.medal}</div>
+        <div class="pod-name">${esc(p.data.name)}</div>
+        <div class="pod-pts">${p.data.score||0} PTS</div>
+      </div>`).join('');
+    document.getElementById('final-scores-rows').innerHTML=sorted.map((p,i)=>`
+      <div class="fs-row ${p.name===myPlayerName?'fs-you':''}" style="animation-delay:${i*.07}s">
+        <div class="fs-rank">${i+1}</div>
+        <div class="fs-av">${esc(p.name)[0].toUpperCase()}</div>
+        <div class="fs-name">${esc(p.name)}${p.name===myPlayerName?' ◀':''}</div>
+        <div class="fs-pts">${p.score||0}</div>
+      </div>`).join('');
+    go('screen-ended');
+  });
+}
+
+// ── JOIN GAME ──
+function joinGame(){
+  const code=document.getElementById('join-code').value.trim().toUpperCase();
+  const name=document.getElementById('join-name').value.trim();
+  const errEl=document.getElementById('join-error');
+  errEl.style.display='none';
+  if(!code||!name){errEl.textContent='FILL IN BOTH FIELDS';errEl.style.display='block';return;}
+  db.ref('games/'+code).once('value').then(snap=>{
+    if(!snap.exists()){errEl.textContent='ROOM NOT FOUND — CHECK THE CODE';errEl.style.display='block';return;}
+    if(snap.val().status==='ended'){errEl.textContent='THAT GAME HAS ALREADY ENDED';errEl.style.display='block';return;}
+    gameCode=code;myPlayerName=name;
+    myPlayerId='p_'+Math.random().toString(36).substring(2,10);
+    isRoomCreator=false;
+
+    gameRef=db.ref('games/'+gameCode);
+    playersRef=db.ref('games/'+gameCode+'/players');
+    roundRef=db.ref('games/'+gameCode+'/round');
+    votesRef=db.ref('games/'+gameCode+'/votes');
+
+    playersRef.child(myPlayerId).set({name,score:0,joined:Date.now()});
+    playersRef.child(myPlayerId).onDisconnect().remove();
+
+    document.getElementById('lobby-code').textContent=code;
+    document.getElementById('qrcode').innerHTML='';
+    const joinUrl=location.href.split('?')[0]+'?code='+code;
+    document.getElementById('join-url-text').textContent=joinUrl;
+    new QRCode(document.getElementById('qrcode'),{text:joinUrl,width:140,height:140,colorDark:'#04040a',colorLight:'#ffffff'});
+    setupLobbyUI();
+    go('screen-lobby');
+    listenLobby();
+  }).catch(e=>{errEl.textContent='ERROR: '+e.message;errEl.style.display='block';});
+}
+
+// Override enterGame to also set up host order for non-creators
+const _origEnterGame=enterGame;
+// Patch: when entering game, also fetch host order
+function enterGame(){
+  db.ref('games/'+gameCode+'/hostOrder').once('value').then(snap=>{
+    playerOrder=snap.val()||[];
+  });
+  roundRef.on('value',snap=>{
+    const r=snap.val();if(!r) return;
+    handleRoundState(r);
+  });
+  gameRef.child('status').on('value',snap=>{
+    if(snap.val()==='ended') showEndScreen();
+  });
+}
+
+// ── PATCH: write pendingHostPick when host of round confirms ──
+// Override confirmHostPick to also write to Firebase
+const _origConfirmHostPick=confirmHostPick;
+function confirmHostPick(){
+  if(myPickedIndex===null) return;
+  roundHostPickedIndex=myPickedIndex;
+  // Write pick to Firebase so room creator can read it
+  db.ref('games/'+gameCode+'/pendingHostPick').set(myPickedIndex);
+  roundRef.update({phase:'voting'});
+
+  if(isRoomCreator){
+    roundRef.once('value').then(snap=>showResultsHostScreen(snap.val()));
+  } else {
+    // Non-creator host: show waiting screen, and ALSO watch for reveal button
+    showVotingHostWait({roundHostName:myPlayerName,lines:currentLines,number:lastRoundNum});
+    // Non-creator hosts who are this round's host: they see voting screen and can reveal
+    // We need to show them a reveal button. Let's show the results-host screen for them too.
+    go('screen-voting');
+    document.getElementById('voting-round-num').textContent=lastRoundNum;
+    document.getElementById('voting-guess-section').style.display='none';
+    document.getElementById('voting-locked-card').style.display='none';
+    document.getElementById('voting-host-wait').style.display='block';
+    document.getElementById('voting-host-secret-line').textContent=currentLines[myPickedIndex]||'—';
+
+    // Add a reveal button to the voting-host-wait section for non-creator hosts
+    const waitEl=document.getElementById('voting-host-wait');
+    if(!document.getElementById('non-creator-host-reveal-btn')){
+      const btn=document.createElement('button');
+      btn.id='non-creator-host-reveal-btn';
+      btn.className='btn btn-lime btn-full';
+      btn.style.marginTop='16px';
+      btn.textContent='📊 REVEAL RESULTS';
+      btn.disabled=true;
+      btn.onclick=revealResults;
+      waitEl.querySelector('.waiting-overlay').appendChild(btn);
+    }
+    document.getElementById('non-creator-host-reveal-btn').disabled=false;
+    watchVotesForNonCreatorHost();
+  }
+}
+
+function watchVotesForNonCreatorHost(){
+  votesRef.off();
+  votesRef.on('value',snap=>{
+    const votes=snap.val()||{};
+    const btn=document.getElementById('non-creator-host-reveal-btn');
+    if(btn) btn.disabled=Object.keys(votes).length===0;
+  });
+}
+
+// ── INIT ──
+window.addEventListener('load',()=>{
+  initFirebase();
+  const code=new URLSearchParams(location.search).get('code');
+  if(code){document.getElementById('join-code').value=code.toUpperCase();go('screen-join');}
+});
+</script>
+</body>
+</html>
